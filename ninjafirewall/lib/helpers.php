@@ -99,27 +99,6 @@ function nfw_toggle_switch( $type, $name, $text_on, $text_off,
 }
 
 // ---------------------------------------------------------------------
-// Check for HTTPS. This function is also available in firewall.php
-// and is used here only if the firewall is not loaded.
-
-if (! function_exists('nfw_is_https') ) {
-
-	function nfw_is_https() {
-		// Can be defined in the .htninja:
-		if ( defined('NFW_IS_HTTPS') ) { return; }
-
-		if ( ( isset( $_SERVER['SERVER_PORT'] ) && $_SERVER['SERVER_PORT'] == 443 ) ||
-			( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https') ||
-			( isset( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] !== 'off') ) {
-			define('NFW_IS_HTTPS', true);
-		} else {
-			define('NFW_IS_HTTPS', false);
-		}
-	}
-}
-nfw_is_https();
-
-// ---------------------------------------------------------------------
 // Check whether the user is whitelisted (.htninja etc).
 
 function nfw_is_whitelisted() {

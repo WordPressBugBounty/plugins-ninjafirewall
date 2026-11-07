@@ -104,14 +104,17 @@ if (! defined('NFWSESSION_DIR') ) {
 	define('NFWSESSION_DIR', "{$nfw_['log_dir']}/session" );
 }
 require_once __DIR__ .'/class-session.php';
+/**
+ * Check if we're connecting over HTTPS.
+ */
+if (! defined('NFW_IS_HTTPS') ) {
+	define('NFW_IS_HTTPS', NinjaFirewall_session::is_ssl() );
+}
 
 // Get/set PID
 if ( is_file( "{$nfw_['log_dir']}/cache/.pid" ) ) {
 	define( 'NFW_PID', file_get_contents( "{$nfw_['log_dir']}/cache/.pid" ) );
 }
-
-// Check if we are connecting over HTTPS
-nfw_is_https();
 
 /**
  * Brute-force attack protection on the login page and/or XMLRPC  API.
@@ -575,23 +578,6 @@ function nfw_connect() {
 }
 
 // =====================================================================
-// Check for HTTPS.
-
-function nfw_is_https() {
-
-	// Can be defined in the .htninja:
-	if ( defined('NFW_IS_HTTPS') ) { return; }
-
-	if ( ( isset( $_SERVER['SERVER_PORT'] ) && $_SERVER['SERVER_PORT'] == 443 ) ||
-		( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https') ||
-		( isset( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] !== 'off' ) ) {
-		define('NFW_IS_HTTPS', true);
-	} else {
-		define('NFW_IS_HTTPS', false);
-	}
-}
-
-// =====================================================================
 
 function nfw_check_upload() {
 
@@ -961,9 +947,20 @@ function nfw_matching( $where, $key, $nfw_rules, $rules, $subid, $id, $nfw_optio
 		}
 	}
 
-	if ( $where == 'POST' && ! empty($nfw_options['post_b64']) && ! isset($nfw_['b64'][$where][$key]) && $val ) {
-		nfw_check_b64($key, $val);
-		$nfw_['b64'][$where][$key] = 1;
+	/**
+	 * Base64-decoding for POST or GET requests.
+	 */
+	if ( $where == 'POST' && ! empty( $nfw_options['post_b64'] ) &&
+		! isset( $nfw_['post_b64'][ $where ][ $key ]) && $val ) {
+
+		nfw_check_b64( $key, $val, 'POST');
+		$nfw_['post_b64'][ $where ][ $key ] = 1;
+
+	} elseif ( $where == 'GET' && ! empty( $nfw_options['get_b64'] ) &&
+		! isset( $nfw_['get_b64'][ $where ][ $key ]) && $val ) {
+
+		nfw_check_b64( $key, $val, 'GET');
+		$nfw_['get_b64'][ $where ][ $key ] = 1;
 	}
 
 	$transform = 1;
@@ -1122,7 +1119,7 @@ function nfw_flatten( $glue, $pieces ) {
 
 // =====================================================================
 
-function nfw_check_b64( $key, $string ) {
+function nfw_check_b64( $key, $string, $method ) {
 
 	if ( defined('NFW_STATUS') || strlen( $string ) < 4 ) {
 		return;
@@ -1153,7 +1150,7 @@ function nfw_check_b64( $key, $string ) {
 
 		$nfw_['incidentID'] = NinjaFirewall_log::write(
 			'BASE64-encoded injection',
-			"POST:$key = $string",
+			"$method:$key = $string",
 			NFWLOG_CRITICAL, 0, $nfw_['nfw_options'], $nfw_['log_dir']
 		);
 		nfw_block();
@@ -1431,11 +1428,10 @@ function nfw_response_headers() {
 		return;
 	}
 
-	// We don't send HSTS headers over HTTP
-	if (! defined('NFW_IS_HTTPS') ) {
-		nfw_is_https();
-	}
-	if ( NFW_IS_HTTPS == false ) {
+	/**
+	 * We don't send HSTS headers over HTTP.
+	 */
+	if (! defined('NFW_IS_HTTPS') || NFW_IS_HTTPS === false ) {
 		return;
 	}
 

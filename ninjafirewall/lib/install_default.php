@@ -104,6 +104,7 @@ function nfw_load_default_conf() {
 		// v1.1.0 :
 		'alert_sa_only'	=> 1,
 		'nt_show_status'	=> 1,
+		'get_b64'			=> 0,
 		'post_b64'			=> 1,
 		// v3.6.7:
 		'disallow_creation'	=> 0,
@@ -156,7 +157,9 @@ function nfw_load_default_conf() {
 	// Some compatibility checks:
 	// 1. header_register_callback(): requires PHP >=5.4
 	// 2. headers_list() and header_remove(): some hosts may disable them.
-	if ( function_exists('header_register_callback') && function_exists('headers_list') && function_exists('header_remove') ) {
+	if ( function_exists('header_register_callback') && function_exists('headers_list') &&
+		function_exists('header_remove') ) {
+
 		// X-XSS-Protection:
 		$nfw_options['response_headers'] = '0003000000';
 	}
@@ -172,23 +175,20 @@ function nfw_load_default_conf() {
 		exit( '<font style="font-size:14px;">'. $err_msg .'</font>' );
 	}
 
-	// dropins code:
+	/**
+	 * 2026-11-07: *Free version only* wordpress.org doesn't like the dropin rules
+	 * despite they are digitally signed and stored on plugins.svn.wordpress.org,
+	 * so we clear them (if any) and force NinjaFirewall to download the last
+	 * set of rules from the API server by decrementing its version.
+	 */
 	if ( isset( $nfw_rules['dropins'] ) ) {
-		if ( $nfw_rules['dropins'] == 'delete' ) {
-			if ( is_file( NFW_LOG_DIR .'/nfwlog/dropins.php' ) ) {
-				@unlink( NFW_LOG_DIR .'/nfwlog/dropins.php' );
-			}
-		} else {
-			$dropins = base64_decode( $nfw_rules['dropins'], true );
-			if ( $dropins !== false ) {
-				@file_put_contents( NFW_LOG_DIR .'/nfwlog/dropins.php', $dropins, LOCK_EX );
-			}
-		}
 		unset( $nfw_rules['dropins'] );
 	}
+	$nfw_options['rules_version']  = NFW_NEWRULES_VERSION;
+	$nfw_options['rules_version']--;
+	$nfw_options['rules_version'] = (string) $nfw_options['rules_version'];
 
 	$nfw_options['engine_version'] = NFW_ENGINE_VERSION;
-	$nfw_options['rules_version']  = NFW_NEWRULES_VERSION; // downloaded rules
 
 	// If the user is using WP-CLI, we populate DOCUMENT_ROOT with ABSPATH:
 	if ( defined('WP_CLI') && WP_CLI ) {

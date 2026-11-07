@@ -555,19 +555,30 @@ wp_nonce_field('policies_save', 'nfwnonce', 0);
 	} else {
 		$get_sanitise = 1;
 	}
+	if ( empty( $nfw_options['get_b64']) ) {
+		$get_b64 = 0;
+	} else {
+		$get_b64 = 1;
+	}
 	?>
-	<h3><?php _e('HTTP GET variable', 'ninjafirewall') ?></h3>
+	<h3><?php esc_html_e('HTTP GET variable', 'ninjafirewall') ?></h3>
 	<table class="form-table nfw-table">
 		<tr>
-			<th scope="row" class="row-med"><?php _e('Scan <code>GET</code> variable', 'ninjafirewall') ?></th>
+			<th scope="row" class="row-med"><?php esc_html_e('Scan GET variable', 'ninjafirewall') ?></th>
 			<td>
-				<?php nfw_toggle_switch( 'info', 'nfw_options[get_scan]', $yes, $no, 'small', $get_scan ) ?>
+				<?php nfw_toggle_switch('info', 'nfw_options[get_scan]', $yes, $no, 'small', $get_scan ) ?>
 			</td>
 		</tr>
 		<tr>
-			<th scope="row" class="row-med"><?php _e('Sanitise <code>GET</code> variable', 'ninjafirewall') ?></th>
+			<th scope="row" class="row-med"><?php esc_html_e('Sanitise GET variable', 'ninjafirewall') ?></th>
 			<td>
-				<?php nfw_toggle_switch( 'info', 'nfw_options[get_sanitise]', $yes, $no, 'small', $get_sanitise ) ?>
+				<?php nfw_toggle_switch('info', 'nfw_options[get_sanitise]', $yes, $no, 'small', $get_sanitise ) ?>
+			</td>
+		</tr>
+		<tr valign="top">
+			<th scope="row" class="row-med"><?php esc_html_e('Decode Base64-encoded GET variable', 'ninjafirewall') ?></th>
+			<td>
+				<?php nfw_toggle_switch('info', 'nfw_options[get_b64]', $yes, $no, 'small', $get_b64 ) ?>
 			</td>
 		</tr>
 	</table>
@@ -1219,7 +1230,11 @@ function nf_sub_policies_save() {
 	} else {
 		$nfw_options['get_sanitise'] = 1;
 	}
-
+	if ( empty( $_POST['nfw_options']['get_b64']) ) {
+		$nfw_options['get_b64'] = 0;
+	} else {
+		$nfw_options['get_b64'] = 1;
+	}
 
 	if ( empty( $_POST['nfw_options']['post_scan']) ) {
 		$nfw_options['post_scan'] = 0;
@@ -1749,6 +1764,7 @@ function nf_sub_policies_default() {
 	$nfw_options['disallow_edit'] 	= 0;
 	$nfw_options['disable_error_handler']	= 0;
 	$nfw_options['disallow_mods'] 	= 0;
+	$nfw_options['get_b64']				= 0;
 	$nfw_options['post_b64']			= 1;
 	$nfw_options['wl_admin']			= 1;
 

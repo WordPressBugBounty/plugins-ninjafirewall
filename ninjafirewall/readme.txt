@@ -3,7 +3,7 @@ Contributors: nintechnet, bruandet
 Tags: security, firewall, malware, virus, protection
 Requires at least: 4.9
 Tested up to: 7.1
-Stable tag: 4.9.2
+Stable tag: 4.10.1
 Requires PHP: 7.1
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -183,22 +183,7 @@ NinjaFirewall works on Unix-like servers only. There is no Microsoft Windows ver
 
 == Screenshots ==
 
-1. Overview page.
-2. Statistics and benchmarks page.
-3. Options page.
-4. Policies pages 1/3: NinjaFirewall has a large list of powerful and unique policies that you can tweak accordingly to your needs.
-5. Policies pages 2/3: NinjaFirewall has a large list of powerful and unique policies that you can tweak accordingly to your needs.
-6. Policies pages 3/3: NinjaFirewall has a large list of powerful and unique policies that you can tweak accordingly to your needs.
-7. File Guard: this is a totally unique feature, because it can detect, in real-time, any access to a PHP file that was recently modified or created, and alert you about this.
-8. File Check: lets you perform file integrity monitoring upon request or on a specific interval (hourly, twicedaily, daily).
-9. Event notifications can alert you by email on specific events triggered within your blog.
-10. Login page protection: the fastest and most efficient brute-force attack protection for WordPress.
-11. Firewall Log.
-12. Live Log: lets you watch your website traffic in real time. It is fast, light and it does not affect your server load.
-13. Rules Editor.
-14. Security rules updates.
-15. Contextual help.
-16. Dashboard widget.
+1. NinjaFirewall.
 
 Security Plugin for WordPress.
 Plugin de Seguridad de WordPress.
@@ -208,6 +193,13 @@ WordPress Sicherheit Plugin.
 == Changelog ==
 
 Need more security? Take the time to explore our supercharged Premium edition: [NinjaFirewall WP+ Edition](https://nintechnet.com/ninjafirewall/wp-edition/#features)
+
+= 4.10 =
+
+* Added a new policy: Decode base64-encoded GET variable. The policy is not enabled by default and can be found in the "Firewall Policies > Advanced Policies > HTTP GET variable" section.
+* Fixed a potential PHP error and a PHP warning in the geolocation library, and PHP error in the firewall log class.
+* Several small fixes and adjustments.
+* WP+ Edition (Premium): Updated IP location databases.
 
 = 4.9.2 =
 

@@ -225,7 +225,7 @@ class NinjaFirewall_session {
 	 * Note: we use the same code as WordPress wp-includes/load.php
 	 * so that we're sure to match WP's behaviour.
 	 */
-	private static function is_ssl() {
+	public static function is_ssl() {
 		if ( isset( $_SERVER['HTTPS'] ) ) {
 			if ('on' === $_SERVER['HTTPS'] ) {
 				return true;

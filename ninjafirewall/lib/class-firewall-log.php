@@ -145,6 +145,15 @@ class NinjaFirewall_log {
 
 		$elapse = nfw_fc_metrics('stop');
 
+		/**
+		 * https://wordpress.org/support/topic/critical-error-when-updating-6/
+		 */
+		if (! class_exists('NinjaFirewall_IP') && ! defined('NFW_REMOTE_ADDR') &&
+			! defined('NFW_REMOTE_ADDR_PRIVATE') ) {
+
+			require_once __DIR__ .'/class-ip.php';
+		}
+
 		$log_line = $tmp . '[' . time() . '] ' . "[$elapse] " .
 			"[{$_SERVER['SERVER_NAME']}] [#$incidentID] [$ruleid] [$loglevel] " .
 			'[' . NinjaFirewall_IP::anonymize_ip( $REMOTE_ADDR, $nfw_options ) . '] ' .

@@ -223,11 +223,30 @@ function help_nfsubpolicies() {
 		<div style="height:400px;">
 
 		<h3>' . __('HTTP GET variable', 'ninjafirewall'). '</h3>'.
-		__('Whether to scan and/or sanitise the <code>GET</code> variable.', 'ninjafirewall').
+		sprintf(
+			/** Translators: HTTP method (GET|POST) **/
+			esc_html__('Whether to scan and/or sanitise the %s variable.', 'ninjafirewall'), '<code>GET</code>'
+		).
+		'<p><strong>' .
+		sprintf(
+			/** Translators: HTTP method (GET|POST) **/
+			__('Decode Base64-encoded %s variable', 'ninjafirewall'), '<code>GET</code>'
+		).
+		'</strong><br />' .
+			__('NinjaFirewall will decode and scan base64-encoded GET values in order to detect obfuscated malicious code. This option is not enabled by default.', 'ninjafirewall').
+		'</p>'.
 
 		'<h3>' . __('HTTP POST variable', 'ninjafirewall'). '</h3>'.
-		__('Whether to scan the <code>POST</code> variable.', 'ninjafirewall').
-		'<p><strong>' . __('Decode Base64-encoded <code>POST</code> variable', 'ninjafirewall'). '</strong><br />' . __('NinjaFirewall will decode and scan base64 encoded values in order to detect obfuscated malicious code. This option is only available for the <code>POST</code> variable.', 'ninjafirewall'). '</p>
+		sprintf(
+			esc_html__('Whether to scan and/or sanitise the %s variable.', 'ninjafirewall'), '<code>POST</code>'
+		).
+		'<p><strong>' .
+		sprintf(
+			/** Translators: HTTP method (GET|POST) **/
+			esc_html__('Decode Base64-encoded %s variable', 'ninjafirewall'), '<code>POST</code>'
+		).
+		'</strong><br />' .
+		__('NinjaFirewall will decode and scan base64-encoded POST values in order to detect obfuscated malicious code. This option is enabled by default.', 'ninjafirewall'). '</p>
 
 		<h3>' . __('Cookies', 'ninjafirewall'). '</h3>'.
 		__('Whether to scan and/or sanitise cookies.', 'ninjafirewall').
