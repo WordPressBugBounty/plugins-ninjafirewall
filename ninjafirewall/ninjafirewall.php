@@ -3,7 +3,7 @@
 Plugin Name: NinjaFirewall (WP Edition)
 Plugin URI: https://nintechnet.com/
 Description: A true Web Application Firewall to protect and secure WordPress.
-Version: 4.10.1
+Version: 4.11
 Author: The Ninja Technologies Network
 Author URI: https://nintechnet.com/
 License: GPLv3 or later
@@ -11,7 +11,7 @@ Network: true
 Text Domain: ninjafirewall
 Domain Path: /languages
 */
-define('NFW_ENGINE_VERSION', '4.10.1');
+define('NFW_ENGINE_VERSION', '4.11');
 /*
  +=====================================================================+
  |    _   _ _        _       _____ _                        _ _        |
@@ -453,6 +453,9 @@ function nfw_admin_init() {
 	// --------------------------------------------
 
 	if ( nf_not_allowed( 0, __LINE__ ) ) {
+		if (! empty( $nfw_options['wl_admin'] ) && $nfw_options['wl_admin'] == 1 ) {
+			NinjaFirewall_session::delete('nfw_goodguy');
+		}
 		return;
 	}
 

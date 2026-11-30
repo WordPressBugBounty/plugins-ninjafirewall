@@ -85,7 +85,6 @@ __('This options lets you export you current configuration or import it from ano
 __('You can allow/disallow uploads, or allow uploads but block scripts (PHP, CGI, Ruby, Python, bash/shell, JavaScript), C/C++ source code, binaries (MZ/PE/NE and ELF formats), system files (.htaccess, .htpasswd and PHP INI) and SVG files containing Javascript/XML events.', 'ninjafirewall');
 __('Maximum allowed file size', 'ninjafirewall');
 __('If you allow uploads, you can select the maximum size of an uploaded file. Any file bigger than this value will be rejected. Note that if your PHP configuration uses the  <code>upload_max_filesize</code> directive, it will be used before NinjaFirewall.', 'ninjafirewall');
-__('Decode Base64-encoded <code>POST</code> variable:', 'ninjafirewall');
 __('Object Serialization is a PHP feature used by many applications to generate a storable representation of a value. However, some insecure PHP applications and plugins can turn that feature into a critical vulnerability called <a href="%s">PHP Object Injection</a>. This option can block serialized PHP objects found inside a <code>GET</code> or <code>POST</code> request, cookies, user agent and referrer variables.', 'ninjafirewall');
 __('This option will reject any <code>GET</code> or <code>POST</code> request, <code>COOKIE</code>, <code>HTTP_USER_AGENT</code>, <code>REQUEST_URI</code>, <code>PHP_SELF</code>, <code>PATH_INFO</code>, <code>HTTP_REFERER</code> variables containing the ASCII character 0x00 (NULL byte). Such a character is dangerous and should always be rejected.', 'ninjafirewall');
 __('This option will block any <code>GET</code> or <code>POST</code> request containing the localhost IP (127.0.0.1). It can be useful to block SQL dumpers and various hacker\'s shell scripts.', 'ninjafirewall');
@@ -208,7 +207,6 @@ __('Enable Geolocation', 'ninjafirewall');
 __('PHP Variable', 'ninjafirewall');
 __('Total blocked items: %s', 'ninjafirewall');
 __('Full or partial case-sensitive URL (e.g., %s).', 'ninjafirewall');
-__('One item per line.', 'ninjafirewall');
 __('Leave this field empty if you want geolocation to apply to all your PHP scripts.', 'ninjafirewall');
 __('Add NINJA_COUNTRY_CODE to PHP headers?', 'ninjafirewall');
 __('Write event to the firewall log', 'ninjafirewall');

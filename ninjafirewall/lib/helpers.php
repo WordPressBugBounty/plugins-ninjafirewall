@@ -1242,138 +1242,14 @@ function nfw_validate_option( $value ) {
 }
 
 // ---------------------------------------------------------------------
-
-function nfwhook_update_user_meta( $user_id, $meta_key, $meta_value, $prev_value ) {
-
-	nfwhook_user_meta( $meta_key, $meta_value, $prev_value );
-
-}
-add_filter('update_user_meta', 'nfwhook_update_user_meta', 1, 4);
-
-// ---------------------------------------------------------------------
-
-function nfwhook_add_user_meta( $user_id, $meta_key, $meta_value ) {
-
-	nfwhook_user_meta( $user_id, $meta_key, $meta_value );
-
-}
-add_filter('add_user_meta', 'nfwhook_add_user_meta', 1, 3);
+/**
+ * Prevent unauthorized user privilege escalation through user metadata.
+ */
+require_once __DIR__ .'/class-privesc.php';
+add_filter('update_user_metadata', ['NinjaFirewall_privesc','user_meta'], 1, 5 );
+add_filter('add_user_metadata', ['NinjaFirewall_privesc','user_meta'], 1, 5 );
 
 // ---------------------------------------------------------------------
-
-function nfwhook_user_meta( $id, $key, $value ) {
-
-	if (! defined('NF_DISABLED') ) {
-		is_nfw_enabled();
-	}
-
-	$nfw_options = nfw_get_option('nfw_options');
-
-	/**
-	 * Note: "NFW_DISABLE_PRVESC2" is now deprecated. Use the corresponding
-	 * firewall policy to disable it instead.
-	 */
-	if ( NF_DISABLED || defined('NFW_DISABLE_PRVESC2') ||
-		empty( $nfw_options['disallow_privesc'] ) ) {
-
-		return;
-	}
-
-	global $wpdb;
-
-	if ( is_array( $key ) ) {
-		$key = serialize( $key );
-	}
-
-	/**
-	 * "current_user_can" must remain here,
-	 * see https://wordpress.org/support/topic/rest-api-problem-2/page/2/#post-11789636
-	 */
-	if ( preg_match( "/{$wpdb->base_prefix}([0-9]+_)?capabilities/", $key ) &&
-		! current_user_can('edit_users') ) {
-
-		if ( is_array( $value ) ) {
-			$value = serialize( $value );
-		}
-
-		if ( strpos( $value, 's:13:"administrator"') === FALSE &&
-			strpos( $value, 's:6:"editor"') === FALSE &&
-			strpos( $value, 's:12:"shop_manager"') === FALSE &&
-			strpos( $value, 's:13:"bbp_keymaster"') === FALSE ) {
-
-			return;
-		}
-		/**
-		 * If it's a subsite in a network, check what we are supposed to do.
-		 */
-		if ( is_main_site() !== true && empty( $nfw_options['disallow_privesc_mu'] ) ) {
-			return;
-		}
-
-		$user_info = get_userdata( $id );
-		$whoisit = '';
-		$check_user = [
-			'subscriber', 'contributor', 'author', 'customer', 'bbp_participant', 'bbp_spectator'
-		];
-		foreach( $user_info->roles as $k => $v ) {
-			if ( in_array( $v, $check_user ) ) {
-				$whoisit = $v;
-				break;
-			}
-		}
-		if ( empty( $whoisit ) && ! empty( $user_info->roles ) ) {
-			return;
-		}
-
-		if ( strlen( $value ) > 200 ) {
-			$value = mb_substr( $value, 0, 200, 'utf-8') . '...';
-		}
-		$subject = __('Blocked privilege escalation attempt', 'ninjafirewall');
-
-		NinjaFirewall_log::write(
-			"WordPress: $subject",
-			"$key: $value",
-			NFWLOG_CRITICAL, 0, $nfw_options, NFW_LOG_DIR .'/nfwlog'
-		);
-
-		if (! empty( $user_info->user_login ) ) {
-			$username = "{$user_info->user_login}, ID: $id";
-		} else {
-			$usename = '-';
-		}
-
-		/**
-		 * Backtrace.
-		 */
-		$return  = nfw_debug_backtrace( $nfw_options );
-		if (! empty( $return['nftmpfname'] ) ) {
-			$attachment = $return['nftmpfname'];
-		} else {
-			$attachment = [];
-		}
-
-		/**
-		 * Email notification.
-		 */
-		$subject = [];
-		$content = [ home_url('/'), $username, $key, $value, NFW_REMOTE_ADDR,
-						$_SERVER['SCRIPT_FILENAME'], $_SERVER['REQUEST_URI'],
-						date_i18n('F j, Y @ H:i:s T') , $return['message'] ];
-		NinjaFirewall_mail::send('privilege_escalation', $subject, $content, '', $attachment, 1 );
-
-		/**
-		 * Block the request.
-		 */
-		NinjaFirewall_session::delete();
-		wp_die(
-			'NinjaFirewall: '. __('You are not allowed to perform this task.', 'ninjafirewall'),
-			'NinjaFirewall: '. __('You are not allowed to perform this task.', 'ninjafirewall'),
-			$nfw_options['ret_code']
-		);
-	}
-}
-
-// ---------------------------------------------------------------------			s1:h0
 
 function nfw_login_form_hook( $message ) {
 

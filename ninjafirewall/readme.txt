@@ -2,8 +2,8 @@
 Contributors: nintechnet, bruandet
 Tags: security, firewall, malware, virus, protection
 Requires at least: 4.9
-Tested up to: 7.1
-Stable tag: 4.10.1
+Tested up to: 7.2
+Stable tag: 4.11
 Requires PHP: 7.1
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -193,6 +193,13 @@ WordPress Sicherheit Plugin.
 == Changelog ==
 
 Need more security? Take the time to explore our supercharged Premium edition: [NinjaFirewall WP+ Edition](https://nintechnet.com/ninjafirewall/wp-edition/#features)
+
+= 4.11 =
+
+* Behind-the-scenes update: Some code was rewritten in this release to make NinjaFirewall better.
+* File Check has been improved: the exclusion list is no longer limited to 255 characters, and it uses a textarea instead of an input field (props @rafaelkr).
+* Several small fixes and adjustments.
+* WP+ Edition (Premium): Updated IP location databases.
 
 = 4.10 =
 

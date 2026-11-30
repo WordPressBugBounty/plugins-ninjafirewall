@@ -931,7 +931,7 @@ function nfw_matching( $where, $key, $nfw_rules, $rules, $subid, $id, $nfw_optio
 		if (! empty( $allcaps ) ) {
 			$caps = explode('|', $rules['cpb'] );
 			foreach( $caps as $cap ) {
-				if ( isset( $allcaps[$cap] ) ) {
+				if (! empty( $allcaps[ $cap ] ) ) {
 					return 0;
 				}
 			}

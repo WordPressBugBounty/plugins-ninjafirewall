@@ -495,7 +495,7 @@ function nfwjs_file_info(what, where) {
 		jQuery('#new_uidgid').html( nfo[1] + ' / ' + nfo[2] );
 		jQuery('#new_mtime').html( nfo[4].replace(/~/g, ':') );
 		jQuery('#new_ctime').html( nfo[5].replace(/~/g, ':') );
-		jQuery('#table_new').show();
+		jQuery('#table_new').slideDown();
 
 	// Modified file
 	} else if (where == 2) {
@@ -532,7 +532,7 @@ function nfwjs_file_info(what, where) {
 		} else {
 			jQuery('#mod_ctime2').html( nfo2[5].replace(/~/g, ':') );
 		}
-		jQuery('#table_mod').show();
+		jQuery('#table_mod').slideDown();
 	}
 }
 

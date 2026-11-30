@@ -117,6 +117,16 @@ if ( empty($nfw_options['snapdir']) ) {
 		unlink($nfmon_snapshot);
 	}
 }
+
+/**
+ * Follow symlinks.
+ */
+if ( isset( $nfw_options['snapnoslink'] ) && empty( $nfw_options['snapnoslink'] ) ) {
+	$snapnoslink = 0;
+} else {
+	$snapnoslink = 1;
+}
+
 if (! isset($nfw_options['snapexclude']) ) {
 	$nfw_options['snapexclude'] = '/'. basename(WP_CONTENT_DIR) .'/nfwlog/';
 	if ( is_dir( WP_CONTENT_DIR .'/ninjascanner/' ) ) {
@@ -156,13 +166,32 @@ if (! file_exists($nfmon_snapshot) ) {
 
 			<tr>
 				<th scope="row" class="row-med"><?php _e('Exclude the following files/folders (optional)', 'ninjafirewall') ?></th>
-				<td><input class="large-text" type="text" name="snapexclude" value="<?php echo htmlentities($nfw_options['snapexclude']); ?>" placeholder="<?php _e('e.g.,', 'ninjafirewall') ?> /wp-content/nfwlog/" maxlength="255"><br /><p class="description"><?php _e('Full or partial case-sensitive string(s). Multiple values must be comma-separated', 'ninjafirewall') ?> (<code>,</code>).</p></td>
+				<td>
+					<textarea autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="snapexclude" class="large-text code" rows="15" placeholder="<?php esc_html_e('One item per line.', 'ninjafirewall') ?>"><?php
+
+					$list = explode(',', $nfw_options['snapexclude'] );
+					$list = array_map('trim', $list );
+					$list = array_unique( $list );
+					if ( is_array( $list ) && ! empty( $list ) ) {
+						sort( $list, SORT_NATURAL | SORT_FLAG_CASE);
+						foreach( $list as $item ) {
+							$item = trim( $item );
+							if (! $item ) {
+								continue;
+							}
+							echo esc_textarea( $item ) ."\n";
+						}
+					}
+
+					?></textarea>
+				<p class="description"><?php esc_html_e('One item per line.', 'ninjafirewall') ?>
+				</td>
 			</tr>
 
 			<tr>
 				<th scope="row" class="row-med">&nbsp;</th>
 				<td>
-					<label><input type="checkbox" name="snapnoslink" value="1" checked="checked" /><?php _e('Do not follow symbolic links (default)', 'ninjafirewall') ?></label>
+					<label><input type="checkbox" name="snapnoslink" value="1"<?php checked( $snapnoslink, 1 ) ?> /><?php _e('Do not follow symbolic links (default)', 'ninjafirewall') ?></label>
 				</td>
 			</tr>
 
@@ -233,30 +262,55 @@ if (file_exists($nfmon_diff) ) {
 ?>
 	<table class="form-table nfw-table">
 		<tr>
-			<th scope="row" class="row-med"><?php _e('Last snapshot', 'ninjafirewall') ?></th>
+			<th scope="row" class="row-med"><?php esc_html_e('Last snapshot', 'ninjafirewall') ?></th>
 			<td>
-				<p><?php printf( __('Created on: %s', 'ninjafirewall'), date_i18n('M d, Y @ H:i:s O', $stat['ctime'])); ?></p>
-				<p><?php printf( __('Total files: %s ', 'ninjafirewall'), number_format_i18n($count) ); ?></p>
+				<p><?php
+					printf(
+						esc_html__('Created on: %s', 'ninjafirewall'),
+						date_i18n('M d, Y @ H:i:s O', $stat['ctime'] )
+					);
+				?></p>
 
-				<p><?php _e('Directory:', 'ninjafirewall') ?> <code><?php echo htmlspecialchars($nfw_options['snapdir']) ?></code></p>
-				<?php
-				if (! empty($nfw_options['snapexclude']) ) {
-					$res = @explode(',', $nfw_options['snapexclude']);
-					echo '<p>' .  __('Exclusion:', 'ninjafirewall') . ' ';
-					foreach ($res as $exc) {
-						echo '<code>' . htmlspecialchars($exc) . '</code>&nbsp;';
+				<p><?php
+					printf(
+						esc_html__('Total files: %s ', 'ninjafirewall'),
+						number_format_i18n($count)
+					);
+				?></p>
+
+				<p><?php
+					esc_html_e('Directory:', 'ninjafirewall') ?> <code><?php
+					echo htmlspecialchars($nfw_options['snapdir']);
+				?></code></p>
+
+				<p><?php esc_html_e('Exclusion:', 'ninjafirewall') ?></p>
+				<textarea disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="large-text code" rows="10"><?php
+				$list = explode(',', $nfw_options['snapexclude'] );
+				if ( is_array( $list ) && ! empty( $list ) ) {
+					sort( $list, SORT_NATURAL | SORT_FLAG_CASE);
+					foreach( $list as $item ) {
+						$item = trim( $item );
+						if (! $item ) {
+							continue;
+						}
+						echo esc_textarea( $item ) ."\n";
 					}
-					echo '</p>';
 				}
-				echo	'<p>' .  __('Symlinks:', 'ninjafirewall') . ' ';
-				if ( empty($nfw_options['snapnoslink']) ) {
-					echo __('follow', 'ninjafirewall');
+				?></textarea>
+				<?php
+
+				echo	'<p>' .  esc_html__('Symlinks:', 'ninjafirewall') . ' ';
+				if ( empty( $nfw_options['snapnoslink'] ) ) {
+					echo esc_html__('follow', 'ninjafirewall');
 				} else {
-					echo __('do not follow', 'ninjafirewall');
+					echo esc_html__('do not follow', 'ninjafirewall');
 				}
 				echo '</p>';
-				if (! empty($nfw_options['snapproc']) ) {
-					echo '<p>' . sprintf( __('Processing time: %s seconds', 'ninjafirewall'), $nfw_options['snapproc']) . '</p>';
+				if (! empty( $nfw_options['snapproc'] ) ) {
+					echo '<p>' . sprintf(
+						esc_html__('Processing time: %s seconds', 'ninjafirewall'),
+						$nfw_options['snapproc']
+					) . '</p>';
 				}
 				?>
 				<form method="post">
@@ -297,95 +351,103 @@ if (file_exists($nfmon_diff) ) {
 				echo '<table border="0" width="100%">';
 
 				$more_info = __('Click a file to get more info about it.', 'ninjafirewall');
-				if ($new_file) {
+				if ( $new_file ) {
 					echo '<tr><td>';
-					echo __('New files:', 'ninjafirewall') . ' ' . count($new_file). '<br />';
-					echo '<select id="select-1" name="sometext" multiple="multiple" style="min-width:100%;width:100%;height:150px" onchange="nfwjs_file_info(this.value, 1);">';
-					foreach($new_file as $k => $v) {
-						echo '<option value="' . htmlspecialchars($v) . '" title="' . htmlspecialchars($k) . '">' . htmlspecialchars($k) . '</option>';
+					echo __('New files:', 'ninjafirewall') . ' ' . count( $new_file ). '<br />';
+					echo '<select id="select-1" name="sometext" multiple="multiple" '.
+						'style="min-width:100%;width:100%;height:150px" onchange="nfwjs_file_info(this.value, 1);">';
+					foreach( $new_file as $k => $v ) {
+						echo '<option value="'. esc_attr( $v ) .'" title="'. esc_attr( $k ) .'">'.
+							esc_html( $k ) .'</option>';
 					}
 					echo'</select>
 					<p class="description">' . $more_info . '</p>
-					<table id="table_new" style="width:100%;background-color:#F7F7F7;border:solid 1px #DFDFDF;display:none;">
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Size', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="new_size"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Access', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="new_chmod"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Uid / Gid', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="new_uidgid"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Modify', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="new_mtime"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Change', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="new_ctime"></td>
-						</tr>
-					</table>
+					<div id="table_new" style="display:none;">
+						<table style="width:100%;background-color:#F7F7F7;border:solid 1px #DFDFDF;">
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Size', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="new_size"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Access', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="new_chmod"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Uid / Gid', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="new_uidgid"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Modify', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="new_mtime"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Change', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="new_ctime"></td>
+							</tr>
+						</table>
+					</div>
 				</td></tr>';
 
 				}
-				if ($del_file) {
+				if ( $del_file ) {
 					echo '
 			<tr>
-				<td>' . __('Deleted files:', 'ninjafirewall') .' '. count($del_file). '<br />' .
+				<td>' . __('Deleted files:', 'ninjafirewall') .' '. count( $del_file ). '<br />' .
 					'<select name="sometext" multiple="multiple" style="min-width:100%;width:100%;height:150px">';
-					foreach($del_file as $k => $v) {
-						echo '<option title="' . htmlspecialchars($k) . '">' . htmlspecialchars($k) . '</option>';
+					foreach( $del_file as $k => $v ) {
+						echo '<option title="'. esc_attr( $k ) .'">'. esc_html( $k ) .'</option>';
 					}
 					echo'</select>
 				</td>
 			</tr>';
 
 				}
-				if ($mod_file) {
+				if ( $mod_file ) {
 					echo '
 			<tr>
-				<td>' . __('Modified files:', 'ninjafirewall') .' '. count($mod_file). '<br />' .
-					'<select id="select-2" name="sometext" multiple="multiple" style="min-width:100%;width:100%;height:150px" onchange="nfwjs_file_info(this.value, 2);">';
-					foreach($mod_file as $k => $v) {
-						echo '<option value="' . htmlspecialchars($v) . '" title="' . htmlspecialchars($k) . '">' . htmlspecialchars($k) . '</option>';
+				<td>' . __('Modified files:', 'ninjafirewall') .' '. count( $mod_file ) .'<br />'.
+					'<select id="select-2" name="sometext" multiple="multiple" '.
+						'style="min-width:100%;width:100%;height:150px" onchange="nfwjs_file_info(this.value, 2);">';
+					foreach( $mod_file as $k => $v ) {
+						echo '<option value="'. esc_attr( $v ) .'" title="'. esc_attr( $k ) .'">'.
+							esc_html( $k ) .'</option>';
 					}
 					echo'</select>
 					<p class="description">' . $more_info . '</p>
-					<table id="table_mod" style="width:100%;background-color:#F7F7F7;border:solid 1px #DFDFDF;display:none;">
-						<tr>
-							<th style="padding:2px;width:25%;">&nbsp;</th>
-							<td style="padding:2px"><b>' . __('Old', 'ninjafirewall') .'</b></td>
-							<td style="padding:2px"><b>' . __('New', 'ninjafirewall') .'</b></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Size', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="mod_size"></td>
-							<td style="padding:2px" id="mod_size2"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Access', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="mod_chmod"></td>
-							<td style="padding:2px" id="mod_chmod2"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Uid / Gid', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="mod_uidgid"></td>
-							<td style="padding:2px" id="mod_uidgid2"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Modify', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="mod_mtime"></td>
-							<td style="padding:2px" id="mod_mtime2"></td>
-						</tr>
-						<tr>
-							<th style="padding:2px;width:25%;">' . __('Change', 'ninjafirewall') .'</th>
-							<td style="padding:2px" id="mod_ctime"></td>
-							<td style="padding:2px" id="mod_ctime2"></td>
-						</tr>
-					</table>
+					<div id="table_mod" style="display:none;">
+						<table style="width:100%;background-color:#F7F7F7;border:solid 1px #DFDFDF;">
+							<tr>
+								<th style="padding:2px;width:25%;">&nbsp;</th>
+								<td style="padding:2px"><b>' . esc_html__('Old', 'ninjafirewall') .'</b></td>
+								<td style="padding:2px"><b>' . esc_html__('New', 'ninjafirewall') .'</b></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Size', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="mod_size"></td>
+								<td style="padding:2px" id="mod_size2"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Access', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="mod_chmod"></td>
+								<td style="padding:2px" id="mod_chmod2"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Uid / Gid', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="mod_uidgid"></td>
+								<td style="padding:2px" id="mod_uidgid2"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Modify', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="mod_mtime"></td>
+								<td style="padding:2px" id="mod_mtime2"></td>
+							</tr>
+							<tr>
+								<th style="padding:2px;width:25%;">' . esc_html__('Change', 'ninjafirewall') .'</th>
+								<td style="padding:2px" id="mod_ctime"></td>
+								<td style="padding:2px" id="mod_ctime2"></td>
+							</tr>
+						</table>
+					</div>
 				</td>
 			</tr>';
 				}
@@ -507,11 +569,24 @@ function nf_sub_monitoring_create($nfmon_snapshot) {
 	}
 
 	$snapexclude = '';
+	$snapexclude_quote = '';
 	if (! empty( $_POST['snapexclude'] ) ) {
-		$_POST['snapexclude'] = trim( $_POST['snapexclude'] );
-		$_POST['snapexclude'] = preg_replace( '/\s*,\s*/', ',', $_POST['snapexclude'] );
-		$tmp = preg_quote( $_POST['snapexclude'], '/' );
-		$snapexclude = str_replace(',', '|', $tmp);
+		$list = explode("\r\n", $_POST['snapexclude'] );
+		$list = array_map('trim', $list );
+		$list = array_unique( $list );
+		foreach( $list as $item ) {
+			$item = trim( $item );
+			/**
+			 * Exclude the monitored root directory.
+			 */
+			if ( $item == $_POST['snapdir'] || ! $item ) {
+				continue;
+			}
+			$snapexclude .= "$item,";
+			$snapexclude_quote .= preg_quote( $item, '/') .'|';
+		}
+		$snapexclude_quote = rtrim( $snapexclude_quote, '|');
+		$snapexclude = rtrim( $snapexclude, ',');
 	}
 
 	@ini_set('max_execution_time', 0);
@@ -519,7 +594,7 @@ function nf_sub_monitoring_create($nfmon_snapshot) {
 
 	if ($fh = fopen($nfmon_snapshot, 'w') ) {
 		fwrite($fh, '<?php die("Forbidden"); ?>' . "\n");
-		$res = scd($_POST['snapdir'], $snapexclude, $fh, $snapnoslink);
+		$res = scd($_POST['snapdir'], $snapexclude_quote, $fh, $snapnoslink);
 		fclose($fh);
 
 		// Error ?
@@ -532,14 +607,17 @@ function nf_sub_monitoring_create($nfmon_snapshot) {
 
 		// Save scan dir :
 		$nfw_options = nfw_get_option('nfw_options');
-		$nfw_options['snapproc'] = nf_fc_metrics('stop', $snapproc );
-		$nfw_options['snapexclude'] = $_POST['snapexclude'];
-		$nfw_options['snapdir'] = $_POST['snapdir'];
-		$nfw_options['snapnoslink'] = $snapnoslink;
-		nfw_update_option('nfw_options', $nfw_options);
+		$nfw_options['snapproc']		= nf_fc_metrics('stop', $snapproc );
+		$nfw_options['snapexclude']	= $snapexclude;
+		$nfw_options['snapdir']			= $_POST['snapdir'];
+		$nfw_options['snapnoslink']	= $snapnoslink;
+		nfw_update_option('nfw_options', $nfw_options );
 
 	} else {
-		return sprintf( __('Cannot write to %s.', 'ninjafirewall'), '<code>'. $nfmon_snapshot .'</code>');
+		return sprintf(
+			__('Cannot write to %s.', 'ninjafirewall'),
+			'<code>'. $nfmon_snapshot .'</code>'
+		);
 	}
 }
 
